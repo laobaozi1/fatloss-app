@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f5c45">
+<title>减脂记录</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1 id="title">今天</h1>
+  <div class="datenav" id="datenav">
+    <button class="ghost" id="dPrev" aria-label="前一天">‹</button>
+    <button class="ghost" id="dLabel"></button>
+    <button class="ghost" id="dNext" aria-label="后一天">›</button>
+  </div>
+</header>
+
+<main>
+  <!-- 今天 -->
+  <section class="view" id="v-today">
+    <div class="hero card">
+      <div class="heroL">
+        <div class="muted">今日热量赤字</div>
+        <div class="big" id="defNum">—</div>
+        <div class="muted" id="defNote"></div>
+      </div>
+      <svg class="ring" id="ring" viewBox="0 0 120 120"></svg>
+    </div>
+    <div class="grid3">
+      <div class="stat"><span>摄入</span><b id="sIn">0</b></div>
+      <div class="stat"><span>基础+日常</span><b id="sBase">0</b></div>
+      <div class="stat"><span>运动</span><b id="sEx">0</b></div>
+    </div>
+    <div class="actions">
+      <label class="btn primary" for="mealPhoto">拍照识餐</label>
+      <input type="file" id="mealPhoto" accept="image/*" capture="environment" hidden>
+      <button class="btn" id="mealManual">手动记一餐</button>
+    </div>
+    <h2>餐食</h2>
+    <div id="mealList" class="list"></div>
+
+    <h2>运动（华为运动健康）</h2>
+    <div class="card" id="exCard">
+      <div class="row">
+        <label class="fld"><span>步数</span><input type="number" inputmode="numeric" id="exSteps"></label>
+        <label class="fld"><span>活动消耗 kcal</span><input type="number" inputmode="numeric" id="exKcal"></label>
+      </div>
+      <div id="exWorkouts" class="muted small"></div>
+      <div class="actions">
+        <label class="btn" for="exPhoto">上传活动截图识别</label>
+        <input type="file" id="exPhoto" accept="image/*" hidden>
+      </div>
+      <p class="muted small">填华为 App 里的「活动热量」（不含静息消耗）。识别结果可以直接改。</p>
+    </div>
+
+    <h2>体重</h2>
+    <div class="card row">
+      <label class="fld"><span>早晨空腹体重 kg</span><input type="number" step="0.1" inputmode="decimal" id="wIn"></label>
+      <div class="muted small" id="wHint"></div>
+    </div>
+  </section>
+
+  <!-- 图表 -->
+  <section class="view" id="v-chart" hidden>
+    <div class="chips" id="rangeChips">
+      <button data-r="7">7天</button><button data-r="30" class="on">30天</button><button data-r="90">90天</button>
+    </div>
+    <div class="grid3" id="chartStats"></div>
+    <div class="card">
+      <h3>体重 + 每日赤字</h3>
+      <div class="fig" id="figA"></div>
+      <div class="legend"><i class="lg-good"></i>达标 <i class="lg-mid"></i>有赤字未达标 <i class="lg-bad"></i>超标 <i class="lg-line"></i>体重</div>
+    </div>
+    <div class="card">
+      <h3>摄入 vs 消耗</h3>
+      <div class="fig" id="figB"></div>
+      <div class="legend"><i class="lg-in"></i>摄入 <i class="lg-out"></i>总消耗 <i class="lg-dash"></i>目标摄入</div>
+    </div>
+    <p class="muted small">点图上任意一天看明细。理论减重按 1 kg 脂肪 ≈ 7700 kcal 估算。</p>
+  </section>
+
+  <!-- 选购 -->
+  <section class="view" id="v-shop" hidden>
+    <div class="card">
+      <h3>本周设置</h3>
+      <div class="row wrap">
+        <label class="fld"><span>每日赤字目标</span><input type="number" id="pDef"></label>
+        <label class="fld"><span>每日平均运动 kcal</span><input type="number" id="pEx"></label>
+        <label class="fld"><span>有肉的顿数</span><input type="number" id="pMeat" min="0" max="14"></label>
+        <label class="fld"><span>每顿米饭(熟) g</span><input type="number" id="pRice"></label>
+        <label class="fld"><span>有肉餐蔬菜 g</span><input type="number" id="pVegA"></label>
+        <label class="fld"><span>素食餐蔬菜 g</span><input type="number" id="pVegB"></label>
+        <label class="fld"><span>常用做法</span><select id="pCook"></select></label>
+        <label class="fld switch"><span>吃早餐</span><input type="checkbox" id="pBk"></label>
+        <label class="fld" id="pBkWrap"><span>早餐 kcal/天</span><input type="number" id="pBkK"></label>
+      </div>
+      <p class="muted small" id="pMeals"></p>
+    </div>
+
+    <div class="tabs" id="shopTabs">
+      <button data-t="protein" class="on">蛋白质</button><button data-t="veg">蔬菜</button><button data-t="oil">油</button>
+    </div>
+    <div class="chips" id="sortChips">
+      <span class="muted small">排序：</span>
+      <button data-s="value" class="on">减脂价值</button><button data-s="price">价格</button><button data-s="both">综合</button>
+    </div>
+    <div id="shopList" class="list"></div>
+
+    <h2>采购单</h2>
+    <div id="shopResult"></div>
+    <p class="muted small" id="shopSrc"></p>
+  </section>
+
+  <!-- 设置 -->
+  <section class="view" id="v-set" hidden>
+    <div class="card">
+      <h3>身体资料</h3>
+      <div class="row wrap">
+        <label class="fld"><span>性别</span><select id="sSex"><option value="m">男</option><option value="f">女</option></select></label>
+        <label class="fld"><span>年龄</span><input type="number" id="sAge"></label>
+        <label class="fld"><span>身高 cm</span><input type="number" id="sH"></label>
+        <label class="fld"><span>体重 kg</span><input type="number" step="0.1" id="sW"></label>
+        <label class="fld"><span>日常活动系数</span><select id="sAct">
+          <option value="1.2">1.2 久坐（运动另算，推荐）</option>
+          <option value="1.3">1.3 站立/走动多的工作</option>
+          <option value="1.4">1.4 体力工作</option>
+        </select></label>
+        <label class="fld"><span>每日赤字目标 kcal</span><input type="number" id="sDef"></label>
+      </div>
+      <p class="muted small" id="bmrNote"></p>
+    </div>
+    <div class="card">
+      <h3>用油估算</h3>
+      <div class="row wrap">
+        <label class="fld"><span>我家用油系数</span><input type="number" step="0.1" id="sOil"></label>
+      </div>
+      <p class="muted small">1.0 = 一般家庭用量。哪天你称一次油，发现实际比 App 估的多 30%，就改成 1.3。</p>
+    </div>
+    <div class="card">
+      <h3>AI 识图</h3>
+      <div class="row wrap">
+        <label class="fld"><span>服务商</span><select id="sProv"></select></label>
+        <label class="fld"><span>接口地址</span><input id="sBase" autocomplete="off"></label>
+        <label class="fld"><span>模型</span><input id="sModel" autocomplete="off"></label>
+        <label class="fld"><span>API Key</span><input id="sKey" type="password" autocomplete="off" placeholder="sk-..."></label>
+      </div>
+      <div class="actions"><button class="btn" id="sTest">测试连接</button></div>
+      <p class="muted small" id="sTestOut">Key 只保存在这台手机的浏览器里，只发给你填的接口地址。</p>
+    </div>
+    <div class="card">
+      <h3>数据</h3>
+      <div class="actions">
+        <button class="btn" id="sExport">导出备份</button>
+        <label class="btn" for="sImport">导入备份</label><input type="file" id="sImport" accept=".json,application/json" hidden>
+      </div>
+      <p class="muted small">数据只存在这台手机里。换手机或清浏览器数据前先导出。</p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button data-v="today" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>今天</button>
+  <button data-v="chart"><svg viewBox="0 0 24 24"><path d="M4 20V10h3v10zm6 0V4h3v16zm6 0v-7h3v7z"/></svg>图表</button>
+  <button data-v="shop"><svg viewBox="0 0 24 24"><path d="M3 4h3l2.4 11h10.2L21 7H7.2M9 20a1.5 1.5 0 100-.1M18 20a1.5 1.5 0 100-.1"/></svg>选购</button>
+  <button data-v="set"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm8.5 4l2-1.5-2-3.5-2.4.8-1.8-1L15.8 4h-4l-.5 2.8-1.8 1-2.4-.8-2 3.5 2 1.5v1l-2 1.5 2 3.5 2.4-.8 1.8 1 .5 2.8h4l.5-2.8 1.8-1 2.4.8 2-3.5-2-1.5z"/></svg>设置</button>
+</nav>
+
+<!-- 餐食编辑 -->
+<dialog id="mealDlg">
+  <form method="dialog" id="mealForm">
+    <div class="dlgHead"><h3 id="mealDlgTitle">记一餐</h3><button class="ghost" value="cancel" aria-label="关闭">✕</button></div>
+    <img id="mealImg" alt="" hidden>
+    <div id="aiStatus" class="status" hidden></div>
+    <div class="row wrap">
+      <label class="fld"><span>餐次</span><select id="mType"><option>午餐</option><option>晚餐</option><option>早餐</option><option>加餐</option></select></label>
+      <label class="fld"><span>做法</span><select id="mCook"></select></label>
+    </div>
+    <div id="mItems"></div>
+    <div class="addrow">
+      <input id="mSearch" list="foodList" placeholder="添加食材（输入名字）">
+      <datalist id="foodList"></datalist>
+      <button type="button" class="btn small" id="mAdd">添加</button>
+    </div>
+    <div class="row wrap">
+      <label class="fld"><span>估计用油 g</span><input type="number" id="mOil" inputmode="decimal"></label>
+      <label class="fld switch"><span>配米饭</span><input type="checkbox" id="mRiceOn"></label>
+      <label class="fld"><span>米饭 g(熟)</span><input type="number" id="mRice"></label>
+    </div>
+    <p class="muted small" id="mOilNote"></p>
+    <div class="total" id="mTotal"></div>
+    <div class="dlgFoot">
+      <button type="button" class="btn danger" id="mDel" hidden>删除</button>
+      <button type="button" class="btn primary" id="mSave">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="infoDlg"><div id="infoBody"></div><form method="dialog"><button class="btn">好</button></form></dialog>
+<div id="toast" hidden></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
